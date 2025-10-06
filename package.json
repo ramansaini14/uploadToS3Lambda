@@ -1,0 +1,30 @@
+{
+  "name": "url-to-s3-lambda",
+  "version": "1.0.0",
+  "description": "AWS Lambda function to fetch images from URLs and save directly to S3",
+  "main": "src/handler.js",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "remove": "serverless remove",
+    "invoke": "serverless invoke -f imageToS3",
+    "test": "node test/test.js"
+  },
+  "keywords": [
+    "aws",
+    "lambda",
+    "s3",
+    "image",
+    "url"
+  ],
+  "author": "Raman",
+  "license": "MIT",
+  "dependencies": {
+    "aws-sdk": "^2.1490.0",
+    "axios": "^1.6.0",
+    "mime-types": "^2.1.35"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-offline": "^13.0.0"
+  }
+}

@@ -1,0 +1,65 @@
+service: url-to-s3-lambda
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  environment:
+    S3_BUCKET_NAME: ${self:custom.bucketName.${self:provider.stage}}
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - s3:PutObject
+        - s3:PutObjectAcl
+      Resource: 
+        - "arn:aws:s3:::${self:custom.bucketName.${self:provider.stage}}/*"
+
+functions:
+  imageToS3:
+    handler: src/handler.handler
+    description: Fetch image from URL and save to S3
+    timeout: 30
+    memorySize: 512
+    events:
+      - http:
+          path: /upload-image
+          method: post
+          cors: true
+      - http:
+          path: /upload-image
+          method: get
+          cors: true
+
+custom:
+  bucketName:
+    dev: url-to-s3-dev-${self:provider.region}
+    staging: url-to-s3-staging-${self:provider.region}
+    prod: url-to-s3-prod-${self:provider.region}
+
+resources:
+  Resources:
+    S3Bucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ${self:custom.bucketName.${self:provider.stage}}
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: false
+          BlockPublicPolicy: false
+          IgnorePublicAcls: false
+          RestrictPublicBuckets: false
+        CorsConfiguration:
+          CorsRules:
+            - AllowedHeaders:
+                - "*"
+              AllowedMethods:
+                - GET
+                - PUT
+                - POST
+                - HEAD
+              AllowedOrigins:
+                - "*"
+              MaxAge: 3000
+
+plugins:
+  - serverless-offline
